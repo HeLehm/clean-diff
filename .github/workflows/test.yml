@@ -16,8 +16,10 @@ jobs:
         run: python test_diff_summary.py
       - name: Smoke-test the engine on this repo
         run: |
-          git fetch --deepen=20 || true
-          python diff_summary.py HEAD~1 HEAD \
+          # Fall back to git's empty-tree object when there is no parent commit.
+          base="$(git rev-parse HEAD~1 2>/dev/null \
+            || git hash-object -t tree /dev/null)"
+          python diff_summary.py "$base" HEAD \
             --config examples/django-monorepo.toml \
             --output /tmp/out.md
           cat /tmp/out.md
