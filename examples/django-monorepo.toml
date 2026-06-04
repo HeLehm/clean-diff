@@ -1,0 +1,71 @@
+# Example .diff-summary.toml for a Django + React monorepo
+# (modelled on a real layout: Django apps with per-app templates/ and tests/,
+#  type stubs under typings/, a React frontend, and noisy migrations).
+#
+# Buckets are evaluated top-to-bottom; the FIRST match wins. Anything that
+# matches nothing lands in the auto "Other / uncategorized" bucket and is
+# listed in the comment so you can add a rule for it.
+
+[[bucket]]
+key = "migrations"
+label = "🗃️ DB migrations"
+# Django migrations are generated; keep them out of the logic count.
+[[bucket.rule]]
+path_regex = "/migrations/"
+
+[[bucket]]
+key = "templates"
+label = "🖼️ Templates"
+# "HTML (and Jinja) inside any directory named 'templates'."
+[[bucket.rule]]
+ext = ["html", "htm", "jinja", "j2"]
+dir = ["templates"]
+
+[[bucket]]
+key = "stubs"
+label = "🧩 Type stubs"
+globs = ["**/typings/**", "**/*.pyi"]
+
+[[bucket]]
+key = "tests"
+label = "🧪 Tests"
+globs = ["**/tests/**", "test_*.py", "*_test.py", "*.test.*", "*.spec.*"]
+
+[[bucket]]
+key = "styles"
+label = "🎨 Styles"
+globs = ["**/*.scss", "**/*.css"]
+
+[[bucket]]
+key = "assets"
+label = "📦 Assets"
+globs = ["**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.svg", "**/*.mp4"]
+
+[[bucket]]
+key = "docs"
+label = "📄 Docs"
+globs = ["**/*.md", "**/*.rst", "README*", "CHANGELOG*"]
+
+[[bucket]]
+key = "config"
+label = "⚙️ Config/CI"
+globs = [
+    "**/*.toml", "**/*.cfg", "**/*.ini", "**/*.json",
+    "**/*.yaml", "**/*.yml", ".github/**", "**/*.lock",
+    ".gitignore", ".gitmodules", "*.txt",
+]
+
+[[bucket]]
+key = "frontend"
+label = "⚛️ Frontend code"
+globs = ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.mjs"]
+lines = true
+
+[[bucket]]
+key = "backend"
+label = "🐍 Backend code"
+globs = ["**/*.py"]
+lines = true
+
+# No catch-all bucket on purpose: anything else surfaces under "Other"
+# so you notice file types you haven't categorized yet.

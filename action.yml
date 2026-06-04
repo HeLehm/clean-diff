@@ -1,0 +1,59 @@
+name: 'Clean Diff Summary'
+description: >-
+  Post a categorized, "cleaned" diff summary as a sticky PR comment — splitting
+  the raw +/- into source / tests / stubs / templates / docs / config buckets
+  and the real code change vs comments & blanks.
+author: 'HeLehm'
+branding:
+  icon: 'bar-chart-2'
+  color: 'green'
+
+inputs:
+  config:
+    description: >-
+      Path (in the consumer repo) to a TOML bucket config. If the file does not
+      exist, built-in Python-oriented defaults are used.
+    required: false
+    default: '.diff-summary.toml'
+  header:
+    description: >-
+      Sticky-comment header id. Change it to run multiple independent summaries
+      on one PR.
+    required: false
+    default: 'clean-diff'
+  python-version:
+    description: 'Python version used to run the engine (needs 3.11+ for TOML).'
+    required: false
+    default: '3.12'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Generate cleaned diff summary
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        config_args=()
+        if [ -n "${{ inputs.config }}" ] && [ -f "${{ inputs.config }}" ]; then
+          config_args=(--config "${{ inputs.config }}")
+          echo "Using config: ${{ inputs.config }}"
+        else
+          echo "No config found at '${{ inputs.config }}' — using built-in defaults."
+        fi
+        python "${{ github.action_path }}/diff_summary.py" \
+          "$BASE_SHA" "$HEAD_SHA" \
+          "${config_args[@]}" \
+          --output "${{ runner.temp }}/clean-diff-summary.md"
+
+    - name: Post / update sticky comment
+      uses: marocchino/sticky-pull-request-comment@v2
+      with:
+        header: ${{ inputs.header }}
+        path: ${{ runner.temp }}/clean-diff-summary.md

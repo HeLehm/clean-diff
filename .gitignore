@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.diff-summary.md
+diff_summary.md
+.DS_Store
